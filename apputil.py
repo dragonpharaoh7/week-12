@@ -1,8 +1,9 @@
-import numpy as np
-from IPython.display import clear_output
 import time
-import seaborn as sns
+
 import matplotlib.pyplot as plt
+import numpy as np
+import seaborn as sns
+from IPython.display import clear_output
 
 
 def update_board(current_board):
@@ -29,8 +30,18 @@ def update_board(current_board):
                 current_board, shift=(row_shift, col_shift), axis=(0, 1)
             )
 
-    survives = (current_board == 1) & np.isin(neighbors, [2, 3])
-    born = (current_board == 0) & (neighbors == 3)
+    alive = current_board == 1
+    dead = ~alive
+
+    # Rule 1: a live cell with fewer than 2 neighbors dies (underpopulation).
+    dies_lonely = alive & (neighbors < 2)
+    # Rule 2: a live cell with more than 3 neighbors dies (overcrowding).
+    dies_crowded = alive & (neighbors > 3)
+    # Rule 3: a live cell with 2 or 3 neighbors survives.
+    survives = alive & ~(dies_lonely | dies_crowded)
+    # Rule 4: a dead cell with exactly 3 neighbors becomes alive (birth).
+    born = dead & (neighbors == 3)
+
     updated_board = (survives | born).astype(current_board.dtype)
 
     return updated_board
