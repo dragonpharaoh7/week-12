@@ -20,7 +20,7 @@ def update_board(current_board):
     numpy.ndarray
         The board after one step of the game.
     """
-    neighbors = np.zeros_like(current_board)
+    neighbors = np.zeros_like(current_board, dtype=int)
 
     for row_shift in (-1, 0, 1):
         for col_shift in (-1, 0, 1):
