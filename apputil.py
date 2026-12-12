@@ -13,22 +13,25 @@ def update_board(current_board):
     ----------
     current_board : numpy.ndarray
         A binary array where 1 represents a "living" cell and 0 represents a
-        "dead" cell. Edges wrap around.
+        "dead" cell. Cells outside the board are treated as dead.
 
     Returns
     -------
     numpy.ndarray
         The board after one step of the game.
     """
+    padded = np.pad(current_board, pad_width=1, mode='constant', constant_values=0)
     neighbors = np.zeros_like(current_board, dtype=int)
+    n_rows, n_cols = current_board.shape
 
     for row_shift in (-1, 0, 1):
         for col_shift in (-1, 0, 1):
             if row_shift == 0 and col_shift == 0:
                 continue
-            neighbors += np.roll(
-                current_board, shift=(row_shift, col_shift), axis=(0, 1)
-            )
+            neighbors += padded[
+                1 + row_shift : 1 + row_shift + n_rows,
+                1 + col_shift : 1 + col_shift + n_cols,
+            ]
 
     alive = current_board == 1
     dead = ~alive
